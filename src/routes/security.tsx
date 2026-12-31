@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/PageShell";
 import { getLogs, subscribeLogs, type SecurityEvent } from "@/lib/security";
@@ -35,17 +36,17 @@ export const Route = createFileRoute("/security")({
 const REQUIREMENTS = [
   {
     title: "Secure Login",
-    desc: "Salted SHA-256 hash, rate-limit warnings, generic error messages.",
+    desc: "Supabase Auth, generic error messages to prevent account enumeration.",
   },
   {
     title: "Password Hashing",
-    desc: "Per-user random salt + Web Crypto digest. (Use bcrypt/argon2 server-side in prod.)",
+    desc: "Passwords are hashed server-side by Supabase Auth; never stored in the browser.",
   },
   {
     title: "Input Validation",
     desc: "Zod schemas on every form: type, length, format, allow-list regex.",
   },
-  { title: "Session Security", desc: "30-minute TTL, validated on load, cleared on logout." },
+  { title: "Session Security", desc: "Supabase session with automatic refresh, cleared on logout." },
   {
     title: "Role-Based Access Control",
     desc: "Admin-only routes guarded by RBAC checks (see /admin).",
@@ -54,7 +55,7 @@ const REQUIREMENTS = [
     title: "Error Handling",
     desc: "User-safe messages; technical details only logged internally.",
   },
-  { title: "Logging", desc: "All auth, RASP and session events recorded with timestamps." },
+  { title: "Logging", desc: "Search-attack events are recorded in security_logs; admin-only viewing." },
 ];
 
 const THREATS = [
@@ -62,13 +63,13 @@ const THREATS = [
     actor: "External attacker",
     path: "Public form → SQL injection in search",
     risk: "High",
-    mitigation: "RASP regex + parameterized queries (prod)",
+    mitigation: "Allow-list validation + parameterized PostgREST queries",
   },
   {
     actor: "Malicious user",
     path: "Login form → credential stuffing",
     risk: "High",
-    mitigation: "Rate limiting, lockout, MFA (planned)",
+    mitigation: "Supabase Auth rate limits; MFA planned",
   },
   {
     actor: "XSS attacker",
@@ -80,13 +81,13 @@ const THREATS = [
     actor: "Privileged abuse",
     path: "User → /admin direct URL",
     risk: "Medium",
-    mitigation: "RBAC enforced server + client side",
+    mitigation: "Client RBAC guard + Supabase Row Level Security",
   },
   {
     actor: "Session hijacker",
     path: "Stolen token → API access",
     risk: "Medium",
-    mitigation: "Short TTL + httpOnly cookies (prod)",
+    mitigation: "CSP + React escaping; httpOnly cookies planned for production",
   },
 ];
 
@@ -101,9 +102,9 @@ const SCA = [
 const SAST_NOTES = [
   "All forms validated with Zod schemas — see src/routes/login.tsx and search.tsx.",
   "Passwords never stored in plaintext — see src/lib/auth.tsx.",
-  "RASP module inspects every untrusted input — src/lib/security.ts.",
+  "Input-inspection module checks search input — src/lib/security.ts.",
   "React auto-escapes JSX; manual escapeHtml() helper for any future dangerouslySetInnerHTML.",
-  "No direct localStorage of secrets; only public session metadata.",
+  "No service-role secret in the browser; only the publishable key and session token.",
 ];
 
 const DAST_TARGETS = [
@@ -126,7 +127,7 @@ const VULNS = [
     id: "V-02",
     title: "Plaintext password in localStorage",
     before: "Stored as-is",
-    after: "Salted SHA-256 hash",
+    after: "Supabase Auth server-side hashing",
     status: "Fixed",
   },
   {
@@ -147,7 +148,7 @@ const VULNS = [
     id: "V-05",
     title: "No session expiry",
     before: "Indefinite",
-    after: "30-minute TTL with cleanup",
+    after: "Supabase session expiry + refresh",
     status: "Fixed",
   },
 ];
@@ -161,15 +162,17 @@ function levelStyles(level: SecurityEvent["level"]) {
 }
 
 function SecurityPage() {
+ const { user, loading } = useAuth();
  const [logs, setLogs] = useState<any[]>([]);
 
 useEffect(() => {
+  if (!user || user.role !== "admin") return;
   loadLogs();
 
   const interval = setInterval(loadLogs, 2000); // كل ثانيتين
 
   return () => clearInterval(interval);
-}, []);
+}, [user]);
 async function loadLogs() {
   const { data, error } = await supabase
     .from("security_logs")
@@ -183,6 +186,39 @@ async function loadLogs() {
 
   setLogs(data || []);
 }
+
+  if (loading) {
+    return (
+      <PageShell>
+        <div className="flex min-h-[60vh] items-center justify-center">Loading...</div>
+      </PageShell>
+    );
+  }
+
+  if (!user || user.role !== "admin") {
+    return (
+      <PageShell>
+        <section className="mx-auto flex min-h-[60vh] max-w-md items-center px-4 sm:px-6">
+          <div className="w-full rounded-2xl border border-border bg-card p-8 text-center shadow-card">
+            <Lock className="mx-auto h-10 w-10 text-destructive" />
+            <h1 className="mt-3 text-2xl font-bold">Access Denied</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              This page requires the <strong>admin</strong> role.
+            </p>
+            <div className="mt-5 flex justify-center gap-2">
+              <Link to="/login" className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+                Sign In
+              </Link>
+              <Link to="/" className="rounded-md border border-border px-4 py-2 text-sm font-medium">
+                Go Home
+              </Link>
+            </div>
+          </div>
+        </section>
+      </PageShell>
+    );
+  }
+
   return (
     <PageShell>
       <section className="bg-gradient-hero py-14 text-white">

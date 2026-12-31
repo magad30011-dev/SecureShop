@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Shield, Github, Mail, Lock } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 
 export function Footer() {
+  const { user } = useAuth();
   return (
     <footer className="mt-24 border-t border-border bg-secondary/40">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
@@ -44,11 +46,13 @@ export function Footer() {
         <div>
           <h4 className="text-sm font-semibold">Security</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li>
-              <Link to="/security" className="hover:text-primary">
-                Security Report
-              </Link>
-            </li>
+            {user?.role === "admin" && (
+              <li>
+                <Link to="/security" className="hover:text-primary">
+                  Security Report
+                </Link>
+              </li>
+            )}
             <li className="flex items-center gap-1">
               <Lock className="h-3 w-3" /> RASP enabled
             </li>

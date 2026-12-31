@@ -10,10 +10,10 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Meet the team behind SecureShop and the technologies powering this cybersecurity university project.",
+          "About SecureShop, built by Mohannad Madyan Mohammed, and the technologies powering this cybersecurity university project.",
       },
       { property: "og:title", content: "About — SecureShop" },
-      { property: "og:description", content: "Meet the team behind SecureShop." },
+      { property: "og:description", content: "Built by Mohannad Madyan Mohammed." },
     ],
   }),
   component: AboutPage,
@@ -29,7 +29,7 @@ function AboutPage() {
           </span>
           <h1 className="mt-4 text-4xl font-bold sm:text-5xl">About the Project</h1>
           <p className="mx-auto mt-4 max-w-2xl text-white/80">
-            SecureShop is a hands-on cybersecurity capstone built by a team of four students to
+            SecureShop is a hands-on cybersecurity capstone built by Mohannad Madyan Mohammed to
             demonstrate secure web development end-to-end.
           </p>
         </div>
@@ -52,13 +52,13 @@ function AboutPage() {
         </div>
       </section>
 
-      {/* Team */}
+      {/* Developer */}
       <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
         <div className="mb-8 flex items-center gap-3">
           <Users className="h-6 w-6 text-primary" />
-          <h2 className="text-2xl font-bold">Our Team</h2>
+          <h2 className="text-2xl font-bold">Developer</h2>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-md gap-6">
           {TEAM.map((m) => (
             <div
               key={m.name}
