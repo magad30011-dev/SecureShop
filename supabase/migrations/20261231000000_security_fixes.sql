@@ -96,10 +96,10 @@ create policy "security_logs_select_admin" on public.security_logs
 drop policy if exists "security_logs_insert_authenticated" on public.security_logs;
 create policy "security_logs_insert_authenticated" on public.security_logs
   for insert to authenticated with check (
-    char_length(coalesce(type, '')) <= 50
-    and char_length(coalesce(threat, '')) <= 100
-    and char_length(coalesce(input, '')) <= 500
-    and char_length(coalesce(page, '')) <= 100
+    char_length(coalesce(level, '')) <= 20
+    and char_length(coalesce(type, '')) <= 50
+    and char_length(coalesce(message, '')) <= 500
+    and char_length(coalesce(source, '')) <= 100
   );
 drop policy if exists "security_logs_delete_admin" on public.security_logs;
 create policy "security_logs_delete_admin" on public.security_logs

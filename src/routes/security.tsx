@@ -313,11 +313,11 @@ async function loadLogs() {
 
     <div className="min-w-0 flex-1">
       <div className="font-semibold">
-        {ev.threat || "Security Event"}
+        {ev.type || "Security Event"}
       </div>
 
       <div className="mt-1 break-words">
-        <strong>Input:</strong> {ev.input}
+        <strong>Event:</strong> {ev.message}
       </div>
 
       <div className="mt-1 text-xs opacity-70">

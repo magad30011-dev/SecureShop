@@ -36,11 +36,10 @@ function detect(input: string) {
 async function logEvent(input: string, threat: string, source: string) {
   try {
     await supabase.from("security_logs").insert({
+      level: "warning",
       type: "RASP",
-      input,
-      threat,
-      page: source,
-      created_at: new Date().toISOString(),
+      message: `${threat}: ${input}`.slice(0, 500),
+      source,
     });
   } catch (e) {
     console.error("RASP LOG ERROR:", e);
