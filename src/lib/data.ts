@@ -81,7 +81,7 @@ export const PRODUCTS: Product[] = [
 export const TEAM = [
   {
     name: "Mohannad Madyan Mohammed",
-    role: "Team Lead & Threat Modeling",
+    role: "Developer & Threat Modeling",
     initials: "MM",
   },
 

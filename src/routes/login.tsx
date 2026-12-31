@@ -18,7 +18,7 @@ export const Route = createFileRoute("/login")({
       {
         name: "description",
         content:
-          "Securely log in to SecureShop using salted, hashed credentials and session protection.",
+          "Securely log in to SecureShop using Supabase Auth and session protection.",
       },
       { property: "og:title", content: "Login — SecureShop" },
       {
@@ -210,7 +210,7 @@ function LoginPage() {
 
           <div className="mt-5 rounded-md bg-secondary p-3 text-xs text-muted-foreground">
             <ShieldCheck className="mr-1 inline h-3 w-3 text-success" />
-            Protected by hashing, salting, input validation, and session expiry.
+            Protected by Supabase Auth, input validation, and secure sessions.
           </div>
 
           <p className="mt-4 text-center text-sm text-muted-foreground">

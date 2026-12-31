@@ -149,10 +149,18 @@ export async function adminSendPasswordReset(email: string): Promise<AuthResult>
 }
 
 export async function adminChangeOwnPassword(newPassword: string): Promise<AuthResult> {
-  if (!newPassword || newPassword.length < 8) {
+  if (
+    !newPassword ||
+    newPassword.length < 10 ||
+    !/[A-Z]/.test(newPassword) ||
+    !/[a-z]/.test(newPassword) ||
+    !/[0-9]/.test(newPassword) ||
+    !/[^A-Za-z0-9]/.test(newPassword)
+  ) {
     return {
       ok: false,
-      error: "Password must be at least 8 characters",
+      error:
+        "Password must be at least 10 characters with upper/lowercase, a number and a symbol",
     };
   }
 

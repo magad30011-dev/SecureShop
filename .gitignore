@@ -32,3 +32,9 @@ dist-ssr
 *.sw?
 
 .workspace/
+
+# Secrets — never commit real environment files
+.env
+.env.*
+!.env.example
+!.env.production

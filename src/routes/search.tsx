@@ -46,11 +46,10 @@ export const Route = createFileRoute("/search")({
 
       try {
         await supabase.from("security_logs").insert({
+          level: "warning",
           type: "RASP",
-          threat: "URL Attack",
-          input: decoded,
-          page: "search",
-          created_at: new Date().toISOString(),
+          message: `URL Attack: ${decoded}`.slice(0, 500),
+          source: "search",
         });
       } catch (e) {
         console.error("LOG ERROR:", e);
@@ -141,11 +140,10 @@ function SearchPage() {
   async function logSecurityEvent(input: string, threat: string) {
     try {
       await supabase.from("security_logs").insert({
+        level: "warning",
         type: "RASP",
-        input,
-        threat,
-        page: "search",
-        created_at: new Date().toISOString(),
+        message: `${threat}: ${input}`.slice(0, 500),
+        source: "search",
       });
     } catch (e) {
       console.error("log failed", e);

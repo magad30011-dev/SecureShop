@@ -34,35 +34,15 @@ function CartPage() {
     try {
       setLoading(true);
 
-      const { data: order, error } = await supabase
-        .from("orders")
-        .insert({
-          user_id: user.id,
-          total: total,
-          status: "pending",
-        })
-        .select()
-        .single();
+      // Server recomputes prices, checks stock and creates the order
+      // atomically (place_order RPC). Client prices are never trusted.
+      const { error } = await supabase.rpc("place_order", {
+        items: items.map((item) => ({ product_id: item.id, quantity: item.qty })),
+      });
 
-      if (error || !order) {
+      if (error) {
         console.error(error);
         alert("Failed to place order");
-        return;
-      }
-
-      const rows = items.map((item) => ({
-        order_id: order.id,
-        product_id: item.id,
-        name: item.name,
-        price: item.price,
-        quantity: item.qty,
-      }));
-
-      const { error: itemsError } = await supabase.from("order_items").insert(rows);
-
-      if (itemsError) {
-        console.error(itemsError);
-        alert("Order saved, but items failed");
         return;
       }
 

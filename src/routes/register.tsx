@@ -15,7 +15,7 @@ export const Route = createFileRoute("/register")({
       {
         name: "description",
         content:
-          "Create a SecureShop account with strong password requirements and salted hashing.",
+          "Create a SecureShop account with strong password requirements.",
       },
       { property: "og:title", content: "Register — SecureShop" },
       { property: "og:description", content: "Create a SecureShop account securely." },

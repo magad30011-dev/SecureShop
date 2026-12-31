@@ -38,7 +38,7 @@ const FEATURES = [
   {
     icon: Lock,
     title: "Secure Authentication",
-    desc: "Hashed passwords with per-user salt, session expiry and RBAC.",
+    desc: "Supabase Auth with server-side hashing and role-based access control.",
   },
   {
     icon: Shield,
@@ -48,7 +48,7 @@ const FEATURES = [
   {
     icon: Eye,
     title: "Audit Logging",
-    desc: "Every auth and threat event is recorded for forensics.",
+    desc: "Detected search attacks are recorded for admin review.",
   },
   {
     icon: Activity,
