@@ -66,7 +66,7 @@ export function Footer() {
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li className="flex items-center gap-2">
               <Mail className="h-4 w-4" />
-              magad30011@gmail.com
+              Use the contact form
             </li>
             {/* <li className="flex items-center gap-2"><Github className="h-4 w-4" /> github.com/secureshop</li> */}
           </ul>

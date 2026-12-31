@@ -77,9 +77,7 @@ function ContactPage() {
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-1">
           {[
-            { icon: Mail, label: "Email", value: "magad30011@gmail.com" },
-            { icon: Phone, label: "Phone", value: "+967 738 364 250" },
-            { icon: MapPin, label: "Location", value: "Taiz, Jamal Street" },
+            { icon: Mail, label: "Contact", value: "Use the form on this page" },
           ].map((c) => (
             <div
               key={c.label}
