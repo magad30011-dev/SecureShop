@@ -94,6 +94,7 @@ function AdminInner({ user }: { user: any }) {
   const [logs, setLogs] = useState(getLogs());
 
   const [users, setUsers] = useState<AdminUserView[]>([]);
+  const [orders, setOrders] = useState<any[]>([]);
   const [userMsg, setUserMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [adminNewPw, setAdminNewPw] = useState("");
@@ -114,6 +115,7 @@ function AdminInner({ user }: { user: any }) {
   useEffect(() => {
     loadProducts();
     refreshUsers();
+    loadOrders();
 
     const interval = setInterval(() => {
       setLogs(getLogs());
@@ -161,6 +163,15 @@ function AdminInner({ user }: { user: any }) {
         retries--;
       }
     }
+  }
+
+  async function loadOrders() {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("id, user_id, total, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (!error && data) setOrders(data);
   }
 
   async function refreshUsers() {
@@ -219,23 +230,41 @@ function AdminInner({ user }: { user: any }) {
   async function addProduct(e: React.FormEvent) {
     e.preventDefault();
 
-    if (!name || !price || !category) return;
+    const cleanName = name.trim().slice(0, 120);
+    const cleanCategory = category.trim().slice(0, 60);
+    const priceNum = Number(price);
+    if (!cleanName || !cleanCategory) return;
+    if (!Number.isFinite(priceNum) || priceNum <= 0 || priceNum > 100000) {
+      setUserMsg({ ok: false, text: "Price must be between 0 and 100000" });
+      return;
+    }
+    const url = imageUrl.trim();
+    if (url && !url.startsWith("https://")) {
+      setUserMsg({ ok: false, text: "Image URL must start with https://" });
+      return;
+    }
+    if (imageData && imageData.length > 700000) {
+      setUserMsg({ ok: false, text: "Image is too large (max ~500KB)" });
+      return;
+    }
 
-    const finalImage = imageUrl.trim() || imageData || PRODUCTS[0].image;
+    const finalImage = url || imageData || PRODUCTS[0].image;
 
     const { error } = await supabase.from("products").insert({
-      name: name.trim(),
-      category: category.trim(),
+      name: cleanName,
+      category: cleanCategory,
       description: "Custom admin-added product.",
-      price: Number(price),
+      price: priceNum,
       image_url: finalImage,
       stock: 10,
     });
 
     if (error) {
       console.error(error);
+      setUserMsg({ ok: false, text: "Could not add product" });
       return;
     }
+    setUserMsg({ ok: true, text: "Product added" });
 
     setName("");
     setPrice("");
@@ -252,15 +281,17 @@ function AdminInner({ user }: { user: any }) {
   }
 
   async function deleteProduct(id: number) {
-    await supabase.from("products").delete().eq("id", id);
+    if (!window.confirm("Delete this product permanently?")) return;
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) setUserMsg({ ok: false, text: "Could not delete product" });
     loadProducts();
   }
 
   async function updateStock(id: number, current: number, diff: number) {
     const next = Math.max(0, current + diff);
 
-    await supabase.from("products").update({ stock: next }).eq("id", id);
-
+    const { error } = await supabase.from("products").update({ stock: next }).eq("id", id);
+    if (error) setUserMsg({ ok: false, text: "Could not update stock" });
     loadProducts();
   }
 
@@ -495,6 +526,31 @@ function AdminInner({ user }: { user: any }) {
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+
+        {/* Orders */}
+        <div className="mt-10 rounded-xl border border-border bg-gradient-card p-6 shadow-card">
+          <h2 className="text-lg font-semibold">Recent Orders</h2>
+          <div className="mt-4 max-h-96 overflow-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-muted-foreground">
+                <tr><th className="pb-2">ID</th><th className="pb-2">Total</th><th className="pb-2">Status</th><th className="pb-2">Date</th></tr>
+              </thead>
+              <tbody>
+                {orders.map((o) => (
+                  <tr key={o.id} className="border-t border-border">
+                    <td className="py-2">#{o.id}</td>
+                    <td className="py-2">${Number(o.total).toFixed(2)}</td>
+                    <td className="py-2">{o.status}</td>
+                    <td className="py-2">{o.created_at ? new Date(o.created_at).toLocaleString() : ""}</td>
+                  </tr>
+                ))}
+                {orders.length === 0 && (
+                  <tr><td colSpan={4} className="py-4 text-center text-muted-foreground">No orders yet</td></tr>
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
 
