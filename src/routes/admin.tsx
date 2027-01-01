@@ -95,6 +95,7 @@ function AdminInner({ user }: { user: any }) {
 
   const [users, setUsers] = useState<AdminUserView[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
+  const [messages, setMessages] = useState<any[]>([]);
   const [userMsg, setUserMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [adminNewPw, setAdminNewPw] = useState("");
@@ -116,6 +117,7 @@ function AdminInner({ user }: { user: any }) {
     loadProducts();
     refreshUsers();
     loadOrders();
+    loadMessages();
 
     const interval = setInterval(() => {
       setLogs(getLogs());
@@ -172,6 +174,15 @@ function AdminInner({ user }: { user: any }) {
       .order("created_at", { ascending: false })
       .limit(50);
     if (!error && data) setOrders(data);
+  }
+
+  async function loadMessages() {
+    const { data, error } = await supabase
+      .from("contact_messages")
+      .select("id, name, email, message, created_at")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (!error && data) setMessages(data);
   }
 
   async function refreshUsers() {
@@ -551,6 +562,21 @@ function AdminInner({ user }: { user: any }) {
                 )}
               </tbody>
             </table>
+          </div>
+        </div>
+
+        {/* Contact messages */}
+        <div className="mt-10 rounded-xl border border-border bg-gradient-card p-6 shadow-card">
+          <h2 className="text-lg font-semibold">Contact Messages</h2>
+          <div className="mt-4 space-y-3">
+            {messages.map((m) => (
+              <div key={m.id} className="rounded-2xl border border-border px-4 py-3 text-sm">
+                <div className="font-semibold">{m.name} — {m.email}</div>
+                <div className="mt-1 break-words">{m.message}</div>
+                <div className="mt-1 text-xs opacity-70">{m.created_at ? new Date(m.created_at).toLocaleString() : ""}</div>
+              </div>
+            ))}
+            {messages.length === 0 && <p className="text-sm text-muted-foreground">No messages yet.</p>}
           </div>
         </div>
 
