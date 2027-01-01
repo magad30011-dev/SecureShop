@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Lock, Mail, ShieldCheck } from "lucide-react";
 import { raspInspect } from "@/lib/security";
+import { supabase } from "@/integrations/supabase/client";
 
 const GENERIC_ERROR = "البيانات المدخلة خاطئة";
 
@@ -46,6 +47,17 @@ function LoginPage() {
 
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const onForgot = async () => {
+    setError(null); setNotice(null);
+    const parsed = z.string().trim().email().max(255).safeParse(email);
+    if (!parsed.success) { setError("Enter your email above first"); return; }
+    await supabase.auth.resetPasswordForEmail(parsed.data, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setNotice("If this email has an account, a reset link was sent.");
+  };
 
   const onGoogle = async () => {
     setError(null);
@@ -199,6 +211,14 @@ function LoginPage() {
               </div>
             )}
 
+            {notice && (
+              <div className="rounded-md border border-success/40 bg-success/10 p-3 text-sm text-success">{notice}</div>
+            )}
+            <div className="text-right">
+              <button type="button" onClick={onForgot} className="text-sm text-primary hover:underline">
+                Forgot password?
+              </button>
+            </div>
             <Button
               type="submit"
               disabled={loading || googleLoading}

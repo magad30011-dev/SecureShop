@@ -9,7 +9,7 @@ export function ProductCard({ product }: { product: Product }) {
   const imageSrc =
     product.image && product.image.trim() !== ""
       ? product.image
-      : "https://via.placeholder.com/600x600?text=No+Image";
+      : "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><rect width='600' height='600' fill='#1e293b'/><text x='50%' y='52%' font-family='sans-serif' font-size='42' fill='#94a3b8' text-anchor='middle'>SecureShop</text></svg>`);
 
   const handleAddToCart = () => {
     addToCart({
@@ -32,7 +32,7 @@ export function ProductCard({ product }: { product: Product }) {
           loading="lazy"
           className="h-full w-full object-cover transition-smooth group-hover:scale-105"
           onError={(e) => {
-            e.currentTarget.src = "https://via.placeholder.com/600x600?text=No+Image";
+            e.currentTarget.style.display = "none";
           }}
         />
       </div>

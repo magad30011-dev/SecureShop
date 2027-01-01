@@ -2,6 +2,9 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { useAuth } from "@/lib/auth";
 import { User, ShoppingBag, Shield, LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/account")({
   component: AccountPage,
@@ -9,6 +12,25 @@ export const Route = createFileRoute("/account")({
 
 function AccountPage() {
   const { user, loading, logout } = useAuth();
+  const [orders, setOrders] = useState<any[]>([]);
+  const [displayName, setDisplayName] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.from("orders").select("id,total,status,created_at").eq("user_id", user.id)
+      .order("created_at", { ascending: false }).limit(20)
+      .then(({ data }) => setOrders(data ?? []));
+    supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle()
+      .then(({ data }) => setDisplayName(data?.display_name ?? ""));
+  }, [user]);
+
+  async function saveProfile() {
+    if (!user) return;
+    const { error } = await supabase.from("profiles")
+      .upsert({ id: user.id, email: user.email, display_name: displayName.trim().slice(0, 80) });
+    setMsg(error ? "Could not save profile" : "Profile saved");
+  }
 
   if (loading) {
     return null;
@@ -64,15 +86,18 @@ function AccountPage() {
               <h3 className="text-2xl font-bold">Profile Information</h3>
 
               <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <Field label="Full Name" value={user.email?.split("@")[0] || ""} />
+                <div>
+                  <label className="mb-2 block text-sm text-muted-foreground">Display Name</label>
+                  <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={80}
+                    className="w-full rounded-2xl border border-border bg-background px-4 py-3 outline-none focus:border-primary" />
+                </div>
                 <Field label="Email" value={user.email || ""} />
-                <Field label="Phone" value="" />
-                <Field label="Country" value="" />
               </div>
 
-              <button className="mt-6 rounded-2xl bg-primary px-5 py-3 font-semibold text-white">
+              <button onClick={saveProfile} className="mt-6 rounded-2xl bg-primary px-5 py-3 font-semibold text-white">
                 Save Changes
               </button>
+              {msg && <p className="mt-3 text-sm text-muted-foreground">{msg}</p>}
             </div>
 
             {/* Orders */}
@@ -83,8 +108,10 @@ function AccountPage() {
               </div>
 
               <div className="mt-5 space-y-3">
-                <OrderRow id="#1001" total="$240" status="Delivered" />
-                <OrderRow id="#1002" total="$90" status="Processing" />
+                {orders.map((o) => (
+                  <OrderRow key={o.id} id={`#${o.id}`} total={`$${Number(o.total).toFixed(2)}`} status={o.status ?? "pending"} />
+                ))}
+                {orders.length === 0 && <p className="text-sm text-muted-foreground">No orders yet.</p>}
               </div>
             </div>
 
@@ -96,9 +123,9 @@ function AccountPage() {
               </div>
 
               <div className="mt-5 space-y-3">
-                <Action text="Change Password" />
-                <Action text="Enable 2FA" />
-                <Action text="Login Activity" />
+                <Link to="/reset-password" className="block w-full rounded-2xl border border-border px-4 py-3 text-left hover:bg-secondary">
+                  Change Password
+                </Link>
               </div>
             </div>
           </div>
