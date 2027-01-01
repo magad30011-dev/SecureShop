@@ -16,10 +16,10 @@ export const Route = createFileRoute("/contact")({
       {
         name: "description",
         content:
-          "Contact the SecureShop team. All form inputs are validated and RASP-protected against injection.",
+          "Contact SecureShop. All form inputs are validated and RASP-protected against injection.",
       },
       { property: "og:title", content: "Contact — SecureShop" },
-      { property: "og:description", content: "Contact the SecureShop team." },
+      { property: "og:description", content: "Contact SecureShop." },
     ],
   }),
   component: ContactPage,

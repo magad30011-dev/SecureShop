@@ -33,7 +33,7 @@ export const Route = createRootRoute({
         content:
           "SecureShop is a university cybersecurity project demonstrating secure web development: RASP, SAST, DAST, SCA and OWASP best practices.",
       },
-      { name: "author", content: "SecureShop Team" },
+      { name: "author", content: "Mohannad Abdulrahman Al-Shamiri" },
       { property: "og:title", content: "SecureShop — Cybersecurity E-Commerce Project" },
       {
         property: "og:description",
