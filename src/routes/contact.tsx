@@ -153,7 +153,7 @@ function ContactPage() {
           )}
           {sent && (
             <div className="mt-4 flex items-center gap-2 rounded-md border border-success/40 bg-success/10 p-3 text-sm text-success">
-              <CheckCircle2 className="h-4 w-4" /> Message sent successfully (demo).
+              <CheckCircle2 className="h-4 w-4" /> Message sent successfully.
             </div>
           )}
 
