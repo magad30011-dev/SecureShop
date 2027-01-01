@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { raspInspect, escapeHtml } from "@/lib/security";
-import { Mail, MapPin, Phone, Send, CheckCircle2 } from "lucide-react";
+import { Mail, Send, CheckCircle2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -38,7 +39,7 @@ function ContactPage() {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSent(false);
@@ -54,9 +55,17 @@ function ContactPage() {
         return;
       }
     }
-    // Defense in depth: escape values before any render/log.
     void escapeHtml(name);
     void escapeHtml(message);
+    const { error: insertError } = await supabase.from("contact_messages").insert({
+      name: parsed.data.name,
+      email: parsed.data.email,
+      message: parsed.data.message,
+    });
+    if (insertError) {
+      setError("Could not send your message. Please try again later.");
+      return;
+    }
     setSent(true);
     setName("");
     setEmail("");
