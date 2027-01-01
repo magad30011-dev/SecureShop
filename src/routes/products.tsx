@@ -40,7 +40,8 @@ function ProductsPage() {
       const { data, error } = await supabase
         .from("products")
         .select("*")
-        .order("id", { ascending: true });
+        .order("id", { ascending: true })
+        .abortSignal(AbortSignal.timeout(8000));
 
       if (error) {
         console.error("Supabase error:", error);
